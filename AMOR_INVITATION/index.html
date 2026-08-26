@@ -1,0 +1,567 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#080807">
+  <title>دعوة زفاف Noah & Sophia</title>
+  <link rel="preload" href="assets/palace-gate-closed.png" as="image" fetchpriority="high">
+  <link rel="preload" href="assets/palace-gate-open.png" as="image" fetchpriority="high">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Aref+Ruqaa:wght@400;700&family=Cormorant+Garamond:ital,wght@0,400;1,400;1,500&family=Noto+Kufi+Arabic:wght@300;400;500&display=swap" rel="stylesheet">
+
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    :root {
+      --black: #080807;
+      --deep: #13110f;
+      --gold: #c8a66a;
+      --gold-light: #ead7ad;
+      --ivory: #f7f1e8;
+      --muted: rgba(247, 241, 232, .68);
+      --line: rgba(200, 166, 106, .30);
+      --duration: 26s;
+      --intro-light: 1s;
+      --door-open: 3.5s;
+      --camera-enter: 2s;
+      --intro-total: 6.5s;
+    }
+
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background: var(--black);
+    }
+
+    body {
+      color: var(--ivory);
+      font-family: "Noto Kufi Arabic", sans-serif;
+      overscroll-behavior: none;
+    }
+
+    button, a { font: inherit; -webkit-tap-highlight-color: transparent; }
+
+    .invitation {
+      position: relative;
+      width: 100%;
+      height: 100vh;
+      height: 100dvh;
+      min-height: 540px;
+      overflow: hidden;
+      isolation: isolate;
+      background:
+        radial-gradient(circle at 50% 24%, rgba(200,166,106,.14), transparent 32%),
+        radial-gradient(circle at 82% 82%, rgba(107,82,58,.13), transparent 29%),
+        linear-gradient(160deg, #070706 0%, #171411 52%, #080807 100%);
+    }
+
+    .invitation::before {
+      content: "";
+      position: absolute;
+      inset: -30%;
+      z-index: -3;
+      background:
+        radial-gradient(circle at 22% 28%, rgba(234,215,173,.14), transparent 18%),
+        radial-gradient(circle at 76% 70%, rgba(200,166,106,.10), transparent 21%);
+      filter: blur(55px);
+      animation: ambient 12s ease-in-out infinite alternate;
+    }
+
+    .vignette, .grain {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+    }
+
+    .vignette {
+      z-index: 40;
+      background:
+        linear-gradient(to bottom, rgba(0,0,0,.42), transparent 23%, transparent 72%, rgba(0,0,0,.65)),
+        radial-gradient(circle at center, transparent 38%, rgba(0,0,0,.36));
+    }
+
+    .grain {
+      z-index: 45;
+      opacity: .045;
+      background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.9' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='.8'/%3E%3C/svg%3E");
+    }
+
+    .scene {
+      position: absolute;
+      inset: 0;
+      z-index: 5;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: max(26px, env(safe-area-inset-top)) max(20px, env(safe-area-inset-right)) max(28px, env(safe-area-inset-bottom)) max(20px, env(safe-area-inset-left));
+      text-align: center;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .invitation.playing .scene-one { animation: sceneOne var(--duration) var(--intro-total) both; }
+    .invitation.playing .scene-two { animation: sceneTwo var(--duration) var(--intro-total) both; }
+    .invitation.playing .scene-three { animation: sceneThree var(--duration) var(--intro-total) both; }
+    .invitation.playing .scene-four { animation: sceneFour var(--duration) var(--intro-total) both; }
+
+    /* شاشة الفتح */
+    .cover {
+      position: fixed;
+      inset: 0;
+      z-index: 200;
+      display: grid;
+      place-items: center;
+      padding: 24px;
+      color: var(--ivory);
+      background: #100905;
+      overflow: hidden;
+      transition: opacity .75s ease, visibility .75s ease;
+    }
+
+    .cover.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+    .cover-bg { position:absolute; inset:-2%; background:url("assets/palace-gate-closed.png") center center/cover no-repeat; transform:scale(1.04); animation:coverPush 12s ease-out both; will-change:transform; }
+    .cover::before { content:""; position:absolute; inset:0; z-index:1; background:linear-gradient(to bottom,rgba(8,4,2,.28),rgba(8,4,2,.02) 42%,rgba(8,4,2,.72)); }
+    .cover::after { content:""; position:absolute; inset:0; z-index:2; background:radial-gradient(circle at 50% 45%,rgba(255,215,139,.2),transparent 31%); animation:lightBreathe 4s ease-in-out infinite; }
+    .cover-content { position:relative; z-index:4; width:min(100%,420px); margin-top:auto; padding-bottom:max(6vh,env(safe-area-inset-bottom)); text-align:center; text-shadow:0 2px 18px #190b03; }
+    .cover-kicker { color:var(--gold-light); font-size:.72rem; letter-spacing:.08em; }
+
+    .cover-names {
+      direction: ltr;
+      margin: 12px 0 10px;
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.8rem, 14vw, 5.4rem);
+      font-style: italic;
+      line-height: .82;
+    }
+
+    .cover-names span { display: block; }
+    .cover-names b { display: block; margin: 10px 0; color: var(--gold); font-size: .43em; font-weight: 400; }
+    .cover-date { margin-bottom: 24px; color: var(--ivory); font-size: .8rem; }
+
+    .open-button {
+      display: inline-flex;
+      align-items: center;
+      gap: 10px;
+      padding: 12px 24px;
+      color: var(--gold-light);
+      border: 1px solid rgba(200,166,106,.48);
+      border-radius: 999px;
+      background: rgba(21,12,6,.55);
+      backdrop-filter: blur(10px);
+      cursor: pointer; opacity:0; transform:translateY(8px); animation:buttonReveal .9s 2s ease forwards;
+    }
+
+    /* الافتتاحية السينمائية */
+    .portal { position:absolute; inset:0; z-index:60; overflow:hidden; background:#160b05; pointer-events:none; opacity:0; visibility:hidden; }
+    .invitation.playing .portal { opacity:1; visibility:visible; animation:portalExit .8s 5.9s ease both; }
+    .portal-camera { position:absolute; inset:-1px; overflow:hidden; transform:scale(1.001); transform-origin:50% 48%; will-change:transform; }
+    .invitation.playing .portal-camera { animation:cameraJourney var(--intro-total) cubic-bezier(.22,.65,.25,1) both; }
+    .portal-image { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center center; user-select:none; -webkit-user-drag:none; }
+    .open-palace { z-index:1; }
+    .closed-palace { z-index:3; }
+    .door-half { position:absolute; inset:0; z-index:4; overflow:hidden; will-change:clip-path,opacity; }
+    .door-half img { position:absolute; inset:0; width:100%; height:100%; object-fit:cover; object-position:center center; }
+    .door-left { clip-path:inset(0 50% 0 0); }
+    .door-right { clip-path:inset(0 0 0 50%); }
+    .invitation.playing .closed-palace { animation:closedCrossfade 3.5s 1s ease-in-out both; }
+    .invitation.playing .door-left { animation:leftDoor 3.5s 1s cubic-bezier(.55,.02,.2,1) both; }
+    .invitation.playing .door-right { animation:rightDoor 3.5s 1s cubic-bezier(.55,.02,.2,1) both; }
+    .portal-light { position:absolute; z-index:5; left:50%; top:19%; width:9%; height:59%; transform:translateX(-50%) scaleX(.08); transform-origin:center; opacity:0; background:radial-gradient(ellipse,rgba(255,250,217,.92),rgba(255,202,103,.32) 38%,transparent 72%); filter:blur(8px); mix-blend-mode:screen; }
+    .invitation.playing .portal-light { animation:gateLight 4.5s ease-out both; }
+    .floor-glow { position:absolute; z-index:5; left:24%; right:24%; bottom:-2%; height:35%; opacity:0; transform:perspective(350px) rotateX(62deg) scale(.45); transform-origin:center bottom; background:radial-gradient(ellipse,rgba(255,214,134,.38),transparent 68%); filter:blur(9px); }
+    .invitation.playing .floor-glow { animation:floorGlow 5.3s .5s ease-out both; }
+    .couple-reveal { position:absolute; z-index:8; left:0; right:0; top:48%; direction:ltr; text-align:center; font-family:"Cormorant Garamond",serif; font-size:clamp(3rem,14vw,6.5rem); font-style:italic; color:#fff8e9; opacity:0; filter:blur(10px); transform:translateY(22px); text-shadow:0 2px 12px rgba(47,20,4,.7),0 0 20px rgba(238,195,113,.35); white-space:nowrap; }
+    .invitation.playing .couple-reveal { animation:coupleReveal 2s 4.45s ease both; }
+    .sparkles { position:absolute; inset:0; z-index:7; overflow:hidden; }
+    .spark { position:absolute; width:3px; height:3px; border-radius:50%; background:#ffe4a0; box-shadow:0 0 7px #e9b95f; opacity:.35; animation:sparkFloat var(--spark-time,6s) var(--spark-delay,0s) ease-in-out infinite alternate; }
+    .flame { position:absolute; z-index:6; width:7px; height:18px; border-radius:50% 50% 45% 45%; background:radial-gradient(ellipse at 50% 70%,#fff8c7 0 22%,#ffc052 42%,rgba(255,121,25,.1) 74%); filter:blur(.25px) drop-shadow(0 0 7px rgba(255,181,66,.85)); transform-origin:50% 100%; opacity:.9; animation:flameFlicker 1.7s ease-in-out infinite alternate; }
+    .flame-left { left:13.6%; top:53.1%; } .flame-right { right:13.6%; top:53.1%; animation-delay:-.8s; }
+    .loader { position:fixed; inset:0; z-index:500; display:grid; place-items:center; background:#100905; transition:opacity .55s ease,visibility .55s ease; }
+    .loader.ready { opacity:0; visibility:hidden; }
+    .loader-mark { width:58px; aspect-ratio:1; border:1px solid rgba(234,215,173,.23); border-top-color:var(--gold-light); border-radius:50%; animation:spin 1.3s linear infinite; }
+    .loader-text { position:absolute; margin-top:100px; color:var(--gold-light); font-family:"Aref Ruqaa",serif; font-size:.9rem; }
+
+    @keyframes coverPush { from{transform:scale(1.04)} to{transform:scale(1.12)} }
+    @keyframes lightBreathe { 0%,100%{opacity:.58} 50%{opacity:1} }
+    @keyframes buttonReveal { to{opacity:1;transform:none} }
+    @keyframes cameraJourney { 0%,69%{transform:scale(1.001)} 100%{transform:scale(1.34) translateY(1.6%)} }
+    @keyframes closedCrossfade { 0%,12%{opacity:1} 78%,100%{opacity:0} }
+    @keyframes leftDoor { 0%,10%{clip-path:inset(0 50% 0 0);opacity:1} 100%{clip-path:inset(0 99.8% 0 0);opacity:.05} }
+    @keyframes rightDoor { 0%,10%{clip-path:inset(0 0 0 50%);opacity:1} 100%{clip-path:inset(0 0 0 99.8%);opacity:.05} }
+    @keyframes gateLight { 0%{opacity:0;transform:translateX(-50%) scaleX(.05)} 25%{opacity:.74} 75%{opacity:.9;transform:translateX(-50%) scaleX(2.5)} 100%{opacity:.22;transform:translateX(-50%) scaleX(5)} }
+    @keyframes floorGlow { 0%{opacity:0;transform:perspective(350px) rotateX(62deg) scale(.45)} 65%{opacity:.7} 100%{opacity:.18;transform:perspective(350px) rotateX(62deg) scale(1.35)} }
+    @keyframes coupleReveal { 0%{opacity:0;filter:blur(10px);transform:translateY(22px)} 55%,82%{opacity:1;filter:blur(0);transform:none} 100%{opacity:0;filter:blur(2px);transform:translateY(-7px)} }
+    @keyframes portalExit { 0%{opacity:1;visibility:visible} 100%{opacity:0;visibility:hidden} }
+    @keyframes sparkFloat { from{transform:translate3d(-2px,8px,0) scale(.7);opacity:.15} to{transform:translate3d(4px,-22px,0) scale(1.25);opacity:.62} }
+    @keyframes flameFlicker { from{transform:rotate(-2deg) scale(.9,1.05);opacity:.72} to{transform:rotate(2deg) scale(1.05,.88);opacity:1} }
+    @keyframes spin { to{transform:rotate(360deg)} }
+    @keyframes coverPushLandscape { from{transform:translateX(-50%) scale(1.001)} to{transform:translateX(-50%) scale(1.035)} }
+    @keyframes cameraJourneyLandscape { 0%,69%{transform:translateX(-50%) scale(1.001)} 100%{transform:translateX(-50%) scale(1.28) translateY(1.4%)} }
+
+    .open-button svg { width: 18px; fill: none; stroke: currentColor; stroke-width: 1.4; }
+
+    /* المشهد الأول */
+    .thread-stage { position: relative; width: min(100%, 440px); height: min(70vh, 620px); min-height: 390px; }
+    .fate-kicker { position: absolute; top: 13%; left: 50%; width: 100%; transform: translateX(-50%); color: var(--gold); font-size: clamp(.75rem, 2.9vw, .9rem); }
+    .thread-svg { position: absolute; top: 55%; left: 50%; width: 112%; transform: translate(-50%, -50%); overflow: visible; }
+    .thread-path { fill: none; stroke: url(#threadGradient); stroke-width: 1.5; stroke-linecap: round; filter: drop-shadow(0 0 5px rgba(234,215,173,.42)); }
+    .left-thread, .right-thread { stroke-dasharray: 750; stroke-dashoffset: 750; }
+    .infinity-thread { stroke-dasharray: 400; stroke-dashoffset: 400; stroke-width: 1.7; }
+    .invitation.playing .left-thread { animation: draw 7s calc(var(--intro-total) + 1s) ease forwards; }
+    .invitation.playing .right-thread { animation: draw 7s calc(var(--intro-total) + 1.8s) ease forwards; }
+    .invitation.playing .infinity-thread { animation: drawInfinity 4s calc(var(--intro-total) + 4.6s) ease forwards; }
+
+    .intro-name {
+      position: absolute;
+      top: 34%;
+      width: 46%;
+      direction: ltr;
+      color: var(--ivory);
+      font-family: "Cormorant Garamond", serif;
+      font-size: clamp(2.65rem, 12vw, 4.8rem);
+      font-weight: 400;
+      font-style: italic;
+      line-height: 1;
+      white-space: nowrap;
+      text-shadow: 0 7px 24px rgba(0,0,0,.55);
+    }
+
+    .intro-noah { left: 1%; text-align: left; }
+    .intro-sophia { right: 1%; text-align: right; }
+    .fate-message { position: absolute; bottom: 8%; left: 50%; width: 100%; transform: translateX(-50%); font-family: "Aref Ruqaa", serif; font-size: clamp(1.65rem, 6.5vw, 2.45rem); line-height: 1.55; }
+
+    /* الرسالة */
+    .message-kicker, .invite-kicker, .final-kicker { margin-bottom: 24px; color: var(--gold); font-size: clamp(.72rem, 2.8vw, .88rem); font-weight: 300; }
+    .message-text, .invite-title { width: min(100%, 520px); font-family: "Aref Ruqaa", serif; font-weight: 400; line-height: 1.65; }
+    .message-text { font-size: clamp(1.85rem, 7.4vw, 3.5rem); }
+    .message-text em, .invite-title em { color: var(--gold-light); font-style: normal; }
+    .message-signature { direction: ltr; margin-top: 30px; color: var(--muted); font-family: "Cormorant Garamond", serif; font-size: 1.35rem; font-style: italic; }
+
+    /* الدعوة الرسمية */
+    .invite-title { font-size: clamp(2.05rem, 8.4vw, 4rem); }
+    .invite-names { direction: ltr; margin-top: 26px; font-family: "Cormorant Garamond", serif; font-size: clamp(2.5rem, 10.5vw, 4.8rem); font-style: italic; color: var(--gold-light); }
+    .invite-date { margin-top: 16px; color: var(--muted); font-size: clamp(.74rem, 2.8vw, .9rem); }
+
+    /* التفاصيل */
+    .scene-four { justify-content: flex-start; padding-top: max(34px, calc(env(safe-area-inset-top) + 22px)); }
+    .final-names { direction: ltr; width: min(100%, 520px); margin: clamp(13px, 2.7vh, 24px) auto 0; font-family: "Cormorant Garamond", serif; line-height: .86; }
+    .final-name { display: block; font-size: clamp(3.4rem, 16vw, 6.5rem); font-style: italic; }
+    .ampersand { display: block; margin: 3px 0; color: var(--gold); font-size: clamp(1.8rem, 7vw, 2.8rem); font-style: italic; }
+    .divider { width: min(210px, 56vw); height: 1px; margin: clamp(15px, 3vh, 25px) auto; background: linear-gradient(to right, transparent, var(--gold), transparent); }
+
+    .event-details { width: min(100%, 390px); display: grid; gap: clamp(10px, 1.8vh, 15px); }
+    .event-item { display: grid; grid-template-columns: 1fr 32px; align-items: center; gap: 14px; text-align: right; }
+    .event-icon { grid-column: 2; grid-row: 1; width: 27px; height: 27px; fill: none; stroke: var(--gold); stroke-width: 1.25; stroke-linecap: round; stroke-linejoin: round; }
+    .event-content { grid-column: 1; grid-row: 1; }
+    .event-label { display: block; margin-bottom: 2px; color: rgba(200,166,106,.8); font-size: clamp(.6rem, 2.2vw, .68rem); }
+    .event-value { display: block; color: var(--ivory); font-size: clamp(.82rem, 3.1vw, 1rem); line-height: 1.55; }
+
+    .actions { display: flex; justify-content: center; flex-wrap: wrap; gap: 9px; margin-top: clamp(16px, 2.8vh, 24px); }
+    .action-button { display: inline-flex; align-items: center; gap: 8px; padding: 10px 16px; color: var(--gold-light); font-size: clamp(.66rem, 2.5vw, .76rem); text-decoration: none; border: 1px solid rgba(200,166,106,.42); border-radius: 999px; background: rgba(200,166,106,.07); backdrop-filter: blur(10px); }
+    .action-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.4; stroke-linecap: round; stroke-linejoin: round; }
+    .closing { margin-top: auto; padding-top: 13px; color: rgba(247,241,232,.55); font-family: "Aref Ruqaa", serif; font-size: clamp(.92rem, 3.5vw, 1.15rem); }
+
+    .controls { position: fixed; top: max(14px, env(safe-area-inset-top)); right: max(14px, env(safe-area-inset-right)); z-index: 100; display: flex; gap: 8px; opacity: 0; visibility: hidden; transition: opacity .5s ease; }
+    .controls.visible { opacity: 1; visibility: visible; }
+    .control-button { width: 40px; height: 40px; display: grid; place-items: center; color: var(--ivory); border: 1px solid rgba(200,166,106,.30); border-radius: 50%; background: rgba(12,11,10,.52); backdrop-filter: blur(12px); cursor: pointer; }
+    .control-button svg { width: 17px; height: 17px; fill: none; stroke: currentColor; stroke-width: 1.5; stroke-linecap: round; stroke-linejoin: round; }
+
+    @keyframes sceneOne { 0% { opacity:0; transform:scale(1.025) } 3%,29% { opacity:1; transform:scale(1) } 34%,100% { opacity:0; transform:scale(.98) } }
+    @keyframes sceneTwo { 0%,31% { opacity:0; filter:blur(8px); transform:translateY(18px) } 37%,51% { opacity:1; filter:blur(0); transform:none } 57%,100% { opacity:0; filter:blur(7px); transform:translateY(-15px) } }
+    @keyframes sceneThree { 0%,54% { opacity:0; filter:blur(8px); transform:scale(.96) } 60%,72% { opacity:1; filter:blur(0); transform:scale(1) } 78%,100% { opacity:0; filter:blur(7px); transform:scale(1.025) } }
+    @keyframes sceneFour { 0%,75% { opacity:0; filter:blur(8px); transform:translateY(15px); pointer-events:none } 82%,100% { opacity:1; filter:blur(0); transform:none; pointer-events:auto } }
+    @keyframes draw { to { stroke-dashoffset:0 } }
+    @keyframes drawInfinity { to { stroke-dashoffset:0 } }
+    @keyframes ambient { from { transform:scale(1.04) translate3d(-2%,-1%,0) } to { transform:scale(1.16) translate3d(3%,2%,0) } }
+
+    @media (max-height: 700px) {
+      .scene-four { padding-top: max(20px, env(safe-area-inset-top)); }
+      .final-kicker { margin-bottom: 8px; }
+      .final-names { margin-top: 5px; }
+      .final-name { font-size: clamp(3rem, 14vw, 4.8rem); }
+      .ampersand { font-size: 1.5rem; }
+      .divider { margin: 9px auto; }
+      .event-details { gap: 6px; }
+      .actions { margin-top: 10px; }
+      .closing { font-size: .85rem; padding-top: 7px; }
+    }
+
+    @media (max-width: 360px) {
+      .scene { padding-inline: 15px; }
+      .intro-name { font-size: 2.45rem; }
+      .event-item { grid-template-columns: 1fr 27px; gap: 9px; }
+      .event-icon { width: 24px; height: 24px; }
+    }
+
+    /* الصورة أصلها عمودية: في الوضع الأفقي تظهر كاملة من القوس حتى الأرضية */
+    @media (orientation: landscape) and (min-aspect-ratio: 4/3) {
+      .cover {
+        background: linear-gradient(rgba(20,9,3,.32),rgba(20,9,3,.58)), url("assets/palace-gate-closed.png") center/cover no-repeat;
+      }
+      .cover-bg {
+        top:0; bottom:0; left:50%; right:auto;
+        width:min(100vw,70.2547vh); height:100%;
+        background-size:100% 100%;
+        transform:translateX(-50%) scale(1.001);
+        box-shadow:0 0 70px 22px rgba(10,4,1,.72);
+        animation:coverPushLandscape 12s ease-out both;
+      }
+      .cover-content { width:min(420px,62vh); padding-bottom:max(4vh,env(safe-area-inset-bottom)); }
+      .cover-names { font-size:clamp(2.7rem,8.7vh,5.2rem); }
+      .portal {
+        background:linear-gradient(rgba(18,8,3,.22),rgba(18,8,3,.52)),url("assets/palace-gate-closed.png") center/cover no-repeat;
+      }
+      .portal-camera {
+        inset:0 auto 0 50%; width:min(100vw,70.2547vh); height:100%;
+        transform:translateX(-50%) scale(1.001);
+        box-shadow:0 0 70px 22px rgba(10,4,1,.72);
+      }
+      .portal-image, .door-half img { object-fit:fill; }
+      .invitation.playing .portal-camera { animation:cameraJourneyLandscape var(--intro-total) cubic-bezier(.22,.65,.25,1) both; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after { animation-duration: .01ms !important; animation-iteration-count: 1 !important; }
+      .cover-bg, .cover::after, .flame, .spark { animation:none !important; }
+      .portal { display:none !important; }
+      .scene-one, .scene-two, .scene-three { display: none; }
+      .scene-four { opacity: 1 !important; filter: none !important; transform: none !important; pointer-events: auto !important; }
+    }
+  </style>
+</head>
+
+<body>
+  <div class="loader" id="loader" role="status" aria-live="polite">
+    <span class="loader-mark" aria-hidden="true"></span>
+    <span class="loader-text">تُهيّأ لحظات الفرح…</span>
+  </div>
+
+  <div class="cover" id="cover">
+    <div class="cover-bg" aria-hidden="true"></div>
+    <div class="cover-content">
+      <p class="cover-kicker">دعوة خاصة لحضور حفل زفاف</p>
+      <div class="cover-names"><span>Noah</span><b>&</b><span>Sophia</span></div>
+      <p class="cover-date">الجمعة · 21 آب 2026</p>
+      <button class="open-button" id="openInvitation" type="button">
+        <svg viewBox="0 0 24 24"><path d="M4 12h16M14 6l6 6-6 6"/></svg>
+        فتح الدعوة
+      </button>
+    </div>
+  </div>
+
+  <main class="invitation" id="invitation">
+    <div class="portal" id="portal" aria-hidden="true">
+      <div class="portal-camera">
+        <img class="portal-image open-palace" src="assets/palace-gate-open.png" alt="">
+        <img class="portal-image closed-palace" src="assets/palace-gate-closed.png" alt="">
+        <div class="door-half door-left"><img src="assets/palace-gate-closed.png" alt=""></div>
+        <div class="door-half door-right"><img src="assets/palace-gate-closed.png" alt=""></div>
+        <span class="portal-light"></span>
+        <span class="floor-glow"></span>
+        <span class="flame flame-left"></span><span class="flame flame-right"></span>
+        <div class="sparkles" id="sparkles"></div>
+        <div class="couple-reveal">Noah &amp; Sophia</div>
+      </div>
+    </div>
+
+    <section class="scene scene-one">
+      <div class="thread-stage">
+        <p class="fate-kicker">جمعهما القدر</p>
+        <svg class="thread-svg" viewBox="0 0 390 540" aria-hidden="true">
+          <defs><linearGradient id="threadGradient"><stop offset="0%" stop-color="#765b3d"/><stop offset="48%" stop-color="#ead7ad"/><stop offset="100%" stop-color="#765b3d"/></linearGradient></defs>
+          <path class="thread-path left-thread" d="M-25 305 C30 215 72 350 120 270 C150 220 168 263 195 270"/>
+          <path class="thread-path right-thread" d="M415 305 C360 215 318 350 270 270 C240 220 222 263 195 270"/>
+          <path class="thread-path infinity-thread" d="M195 270 C173 241 142 241 142 270 C142 300 174 300 195 270 C216 241 248 241 248 270 C248 300 217 300 195 270"/>
+        </svg>
+        <div class="intro-name intro-noah">Noah</div>
+        <div class="intro-name intro-sophia">Sophia</div>
+        <p class="fate-message">واليوم تبدأ حكايتهما معًا</p>
+      </div>
+    </section>
+
+    <section class="scene scene-two">
+      <p class="message-kicker">رسالة من القلب</p>
+      <h2 class="message-text">لأن الفرح يكتمل<br>بوجود من نحب،<br><em>يسعدنا أن تشاركونا<br>أجمل لحظات حياتنا</em></h2>
+      <p class="message-signature">Noah & Sophia</p>
+    </section>
+
+    <section class="scene scene-three">
+      <p class="invite-kicker">بكل الحب والفرح</p>
+      <h2 class="invite-title">نتشرف بدعوتكم<br>لمشاركتنا <em>فرحة زفافنا</em></h2>
+      <p class="invite-names">Noah & Sophia</p>
+      <p class="invite-date">الجمعة · 21 آب 2026</p>
+    </section>
+
+    <section class="scene scene-four">
+      <p class="final-kicker">نتشرف بحضوركم حفل زفاف</p>
+      <div class="final-names"><span class="final-name">Noah</span><span class="ampersand">&</span><span class="final-name">Sophia</span></div>
+      <div class="divider"></div>
+
+      <div class="event-details">
+        <div class="event-item">
+          <svg class="event-icon" viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4M16 3v4M4 9h16"/></svg>
+          <div class="event-content"><span class="event-label">التاريخ</span><span class="event-value">الجمعة، 21 آب 2026</span></div>
+        </div>
+        <div class="event-item">
+          <svg class="event-icon" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <div class="event-content"><span class="event-label">الوقت</span><span class="event-value">الساعة 7:30 مساءً</span></div>
+        </div>
+        <div class="event-item">
+          <svg class="event-icon" viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          <div class="event-content"><span class="event-label">المكان</span><span class="event-value">فندق سانت ريجيس عمّان</span></div>
+        </div>
+      </div>
+
+      <div class="actions">
+        <!-- استبدلي الرابط التالي برابط Google Maps الصحيح -->
+        <a class="action-button" href="https://maps.google.com" target="_blank" rel="noopener noreferrer">
+          <svg viewBox="0 0 24 24"><path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/></svg>
+          عرض الموقع
+        </a>
+        <a class="action-button" id="calendarLink" href="#" download="Noah-Sophia-Wedding.ics">
+          <svg viewBox="0 0 24 24"><rect x="4" y="5" width="16" height="15" rx="1"/><path d="M8 3v4M16 3v4M4 9h16M12 12v5M9.5 14.5h5"/></svg>
+          إضافة للتقويم
+        </a>
+      </div>
+      <p class="closing">حضوركم يسعدنا ويُتم فرحتنا</p>
+    </section>
+
+    <div class="grain"></div>
+    <div class="vignette"></div>
+  </main>
+
+  <div class="controls" id="controls">
+    <button class="control-button" id="soundButton" type="button" aria-label="كتم أو تشغيل الموسيقى">
+      <svg id="soundOn" viewBox="0 0 24 24"><path d="M5 10v4h4l5 4V6l-5 4H5Z"/><path d="M17 9a4 4 0 0 1 0 6M19 6a8 8 0 0 1 0 12"/></svg>
+      <svg id="soundOff" viewBox="0 0 24 24" hidden><path d="M5 10v4h4l5 4V6l-5 4H5Z"/><path d="m17 10 4 4m0-4-4 4"/></svg>
+    </button>
+    <button class="control-button" id="replayButton" type="button" aria-label="إعادة العرض">
+      <svg viewBox="0 0 24 24"><path d="M20 7v5h-5"/><path d="M19 12a7 7 0 1 1-2-5"/></svg>
+    </button>
+  </div>
+
+  <audio id="music" preload="metadata" loop><source src="assets/wedding-ambience.wav" type="audio/wav"></audio>
+
+  <script>
+    const CONFIG = Object.freeze({
+      couple: { groom: "Noah", bride: "Sophia" },
+      event: {
+        displayDate: "الجمعة، 21 آب 2026",
+        time: "الساعة 7:30 مساءً",
+        venue: "فندق سانت ريجيس عمّان",
+        mapsUrl: "https://maps.google.com",
+        calendarStartUTC: "20260821T163000Z",
+        calendarEndUTC: "20260821T193000Z"
+      },
+      audio: "assets/wedding-ambience.wav",
+      timings: { introMs: 6500, scenesMs: 26000 }
+    });
+
+    const invitation = document.getElementById("invitation");
+    const cover = document.getElementById("cover");
+    const controls = document.getElementById("controls");
+    const music = document.getElementById("music");
+    const soundOn = document.getElementById("soundOn");
+    const soundOff = document.getElementById("soundOff");
+    const loader = document.getElementById("loader");
+    let audioAvailable = true;
+
+    const names = `${CONFIG.couple.groom} & ${CONFIG.couple.bride}`;
+    document.title = `دعوة زفاف ${names}`;
+    document.querySelector(".cover-names").innerHTML = `<span>${CONFIG.couple.groom}</span><b>&</b><span>${CONFIG.couple.bride}</span>`;
+    document.querySelector(".couple-reveal").textContent = names;
+    document.querySelector(".intro-noah").textContent = CONFIG.couple.groom;
+    document.querySelector(".intro-sophia").textContent = CONFIG.couple.bride;
+    document.querySelector(".message-signature").textContent = names;
+    document.querySelector(".invite-names").textContent = names;
+    document.querySelector(".final-names").innerHTML = `<span class="final-name">${CONFIG.couple.groom}</span><span class="ampersand">&</span><span class="final-name">${CONFIG.couple.bride}</span>`;
+    document.querySelector(".cover-date").textContent = CONFIG.event.displayDate;
+    document.querySelector(".invite-date").textContent = CONFIG.event.displayDate;
+    const eventValues = document.querySelectorAll(".event-value");
+    eventValues[0].textContent = CONFIG.event.displayDate;
+    eventValues[1].textContent = CONFIG.event.time;
+    eventValues[2].textContent = CONFIG.event.venue;
+    document.querySelector('.action-button[href^="https://maps"]').href = CONFIG.event.mapsUrl;
+    music.volume = 0.42;
+
+    function preloadImage(src) {
+      return new Promise(resolve => {
+        const image = new Image();
+        image.onload = image.onerror = resolve;
+        image.src = src;
+        if (image.complete) resolve();
+      });
+    }
+
+    Promise.all([
+      preloadImage("assets/palace-gate-closed.png"),
+      preloadImage("assets/palace-gate-open.png"),
+      document.fonts?.ready || Promise.resolve()
+    ]).finally(() => requestAnimationFrame(() => loader.classList.add("ready")));
+
+    setTimeout(() => loader.classList.add("ready"), 7000);
+
+    const sparkles = document.getElementById("sparkles");
+    const fragment = document.createDocumentFragment();
+    for (let index = 0; index < 22; index += 1) {
+      const particle = document.createElement("i");
+      particle.className = "spark";
+      particle.style.left = `${7 + Math.random() * 86}%`;
+      particle.style.top = `${12 + Math.random() * 75}%`;
+      particle.style.setProperty("--spark-time", `${4.8 + Math.random() * 4}s`);
+      particle.style.setProperty("--spark-delay", `${-Math.random() * 6}s`);
+      fragment.appendChild(particle);
+    }
+    sparkles.appendChild(fragment);
+
+    function startInvitation() {
+      invitation.classList.remove("playing");
+      void invitation.offsetWidth;
+      invitation.classList.add("playing");
+      if (audioAvailable) {
+        music.currentTime = 0;
+        music.play().catch(() => { audioAvailable = false; setSoundState(true); });
+      }
+    }
+
+    function setSoundState(muted) {
+      music.muted = muted;
+      soundOn.hidden = muted;
+      soundOff.hidden = !muted;
+    }
+
+    document.getElementById("openInvitation").addEventListener("click", () => {
+      cover.classList.add("hidden");
+      controls.classList.add("visible");
+      startInvitation();
+    });
+
+    music.addEventListener("error", () => {
+      audioAvailable = false;
+      setSoundState(true);
+      document.getElementById("soundButton").disabled = true;
+      document.getElementById("soundButton").style.opacity = ".45";
+    }, { once: true });
+
+    document.getElementById("replayButton").addEventListener("click", startInvitation);
+    document.getElementById("soundButton").addEventListener("click", () => {
+      setSoundState(!music.muted);
+      if (!music.muted) music.play().catch(() => setSoundState(true));
+    });
+
+    const calendarData = [
+      "BEGIN:VCALENDAR", "VERSION:2.0", "PRODID:-//AMOR Digital//Wedding Invitation//AR",
+      "BEGIN:VEVENT", "UID:noah-sophia-20260821@amor.digital",
+      "DTSTAMP:20260801T120000Z", `DTSTART:${CONFIG.event.calendarStartUTC}`, `DTEND:${CONFIG.event.calendarEndUTC}`,
+      `SUMMARY:حفل زفاف ${CONFIG.couple.groom} & ${CONFIG.couple.bride}`, `LOCATION:${CONFIG.event.venue}`,
+      "DESCRIPTION:يسعدنا حضوركم ومشاركتنا فرحتنا", "END:VEVENT", "END:VCALENDAR"
+    ].join("\r\n");
+    document.getElementById("calendarLink").href = URL.createObjectURL(new Blob([calendarData], { type: "text/calendar;charset=utf-8" }));
+  </script>
+</body>
+</html>
